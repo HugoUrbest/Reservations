@@ -735,16 +735,24 @@ function renderCalendar() {
     const chips = shown.map(r => {
       const res = resourceById(r.resourceId);
       if (!res) return '';
-      return `<span class="res-chip chip-${res.type}" onclick="showDetail('${r.id}')" title="${res.name} · ${r.name}">${res.name}</span>`;
+      return `<span class="res-chip chip-${res.type}" onclick="event.stopPropagation();showDetail('${r.id}')" title="${res.name} · ${r.name}">${res.name}</span>`;
     }).join('');
     const moreChip = more > 0 ? `<span class="chip-more">+${more} autre(s)</span>` : '';
-    return `<div class="cal-cell${isToday ? ' today' : ''}">
+    const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+    return `<div class="cal-cell${isToday ? ' today' : ''}" onclick="openDayBooking('${iso}')" style="cursor:pointer">
       <div class="cal-day-num">${date.getDate()}</div>
       ${chips}${moreChip}
     </div>`;
   }).join('');
 
   renderUpcoming();
+}
+
+function openDayBooking(dateStr) {
+  document.getElementById('inp-start').value = `${dateStr}T09:00`;
+  document.getElementById('inp-end').value   = `${dateStr}T11:00`;
+  showPage('reserver');
+  checkAvailability();
 }
 
 function renderUpcoming() {
