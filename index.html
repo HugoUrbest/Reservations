@@ -735,11 +735,11 @@ function renderCalendar() {
     const chips = shown.map(r => {
       const res = resourceById(r.resourceId);
       if (!res) return '';
-      return `<span class="res-chip chip-${res.type}" onclick="event.stopPropagation();showDetail('${r.id}')" title="${res.name} · ${r.name}">${res.name}</span>`;
+      return `<span class="res-chip chip-${res.type}" data-res-id="${r.id}" title="${res.name} · ${r.name}">${res.name}</span>`;
     }).join('');
     const moreChip = more > 0 ? `<span class="chip-more">+${more} autre(s)</span>` : '';
     const iso = `${y}-${String(m+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
-    return `<div class="cal-cell${isToday ? ' today' : ''}" onclick="openDayBooking('${iso}')" style="cursor:pointer">
+    return `<div class="cal-cell${isToday ? ' today' : ''}" data-date="${iso}" style="cursor:pointer">
       <div class="cal-day-num">${date.getDate()}</div>
       ${chips}${moreChip}
     </div>`;
@@ -770,7 +770,7 @@ function renderUpcoming() {
   el.innerHTML = list.map(r => {
     const res = resourceById(r.resourceId);
     if (!res) return '';
-    return `<div class="upcoming-item" onclick="showDetail('${r.id}')">
+    return `<div class="upcoming-item" data-res-id="${r.id}">
       <div class="upc-resource">${typeIcon(res.type)} ${res.name} <span class="badge badge-${res.type}">${typeLabel(res.type)}</span></div>
       <div class="upc-booker">👤 ${r.name}</div>
       <div class="upc-time">📅 ${fmtDT(r.start)} → ${fmtTime(r.end)}</div>
@@ -1104,6 +1104,23 @@ document.querySelectorAll('.modal-overlay').forEach(el => {
 load();
 renderUserArea();
 renderCalendar();
+
+// Event delegation — calendrier
+document.getElementById('cal-body').addEventListener('click', function(e) {
+  const chip = e.target.closest('[data-res-id]');
+  const cell = e.target.closest('[data-date]');
+  if (chip) {
+    showDetail(chip.dataset.resId);
+  } else if (cell) {
+    openDayBooking(cell.dataset.date);
+  }
+});
+
+// Event delegation — panneau latéral
+document.getElementById('upcoming-list').addEventListener('click', function(e) {
+  const item = e.target.closest('[data-res-id]');
+  if (item) showDetail(item.dataset.resId);
+});
 
 // Preset datetime inputs to today 09:00 → 11:00
 const now = new Date();
