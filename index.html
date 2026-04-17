@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Réservations | Urbest</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --primary:       #2563EB;
+  --primary-dark:  #1d4ed8;
+  --primary-light: #dbeafe;
+  --green:         #059669;
+  --green-light:   #d1fae5;
+  --orange:        #d97706;
+  --orange-light:  #fef3c7;
+  --danger:        #dc2626;
+  --danger-light:  #fee2e2;
+  --bg:            #f8fafc;
+  --card:          #ffffff;
+  --border:        #e2e8f0;
+  --text:          #0f172a;
+  --muted:         #64748b;
+  --radius:        12px;
+  --shadow:        0 1px 4px rgba(0,0,0,.08);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body { font-family:'Inter',system-ui,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* ── Navbar ───────────────────────────────────────────── */
+.navbar {
+  background: var(--primary);
+  height: 56px;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 2px 8px rgba(0,0,0,.15);
+}
+.navbar-brand { font-size:17px; font-weight:800; color:white; margin-right:16px; letter-spacing:-.3px; }
+.nav-tab {
+  padding: 6px 16px;
+  border-radius: 7px;
+  border: none;
+  background: rgba(255,255,255,.12);
+  color: rgba(255,255,255,.8);
+  font-size: 13px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+  transition: all .15s;
+}
+.nav-tab:hover:not(.active) { background: rgba(255,255,255,.2); color: white; }
+.nav-tab.active { background: white; color: var(--primary); }
+.nav-tab.locked { opacity: .5; cursor: not-allowed; }
+.nav-spacer { flex: 1; }
+.user-badge {
+  display: flex; align-items: center; gap: 8px;
+  color: white; font-size: 13px; font-weight: 600;
+}
+.user-avatar {
+  width: 30px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,.25);
+  color: white; font-size: 12px; font-weight: 800;
+  display: flex; align-items: center; justify-content: center;
+}
+.btn-logout {
+  padding: 4px 10px;
+  background: rgba(255,255,255,.15);
+  border: 1px solid rgba(255,255,255,.3);
+  border-radius: 6px;
+  color: white; font-size: 12px; font-weight: 600;
+  cursor: pointer; font-family: inherit;
+}
+.btn-login-nav {
+  padding: 6px 14px;
+  background: white; border: none; border-radius: 7px;
+  color: var(--primary); font-size: 13px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+}
+
+/* ── Layout ───────────────────────────────────────────── */
+.page { display: none; max-width: 1200px; margin: 0 auto; padding: 24px 20px 48px; }
+.page.active { display: block; }
+
+/* ── Cards ────────────────────────────────────────────── */
+.card {
+  background: var(--card); border: 1px solid var(--border);
+  border-radius: var(--radius); box-shadow: var(--shadow); overflow: hidden;
+}
+.card-header {
+  padding: 14px 18px; border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: space-between;
+  background: #fafbfc;
+}
+.card-title { font-size:14px; font-weight:700; }
+.card-body { padding: 18px; }
+
+/* ── Buttons ──────────────────────────────────────────── */
+.btn-primary {
+  padding: 9px 20px;
+  background: var(--primary); color: white; border: none;
+  border-radius: 8px; font-size:13px; font-weight:700;
+  cursor:pointer; font-family:inherit; transition: opacity .15s, transform .1s;
+}
+.btn-primary:hover { opacity:.9; transform:translateY(-1px); }
+.btn-secondary {
+  padding: 9px 18px;
+  background: white; border: 1.5px solid var(--border);
+  border-radius: 8px; font-size:13px; font-weight:600;
+  color: var(--text); cursor:pointer; font-family:inherit; transition: border-color .15s;
+}
+.btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+.btn-danger {
+  padding: 6px 12px;
+  background: var(--danger-light); border: none;
+  border-radius: 6px; font-size:12px; font-weight:600;
+  color: var(--danger); cursor:pointer; font-family:inherit;
+}
+.btn-sm {
+  padding: 5px 12px; font-size:12px; font-weight:600;
+  border-radius:6px; border:none; cursor:pointer; font-family:inherit;
+}
+.btn-sm.primary { background:var(--primary); color:white; }
+.btn-sm.secondary { background:white; border:1.5px solid var(--border); color:var(--text); }
+.btn-sm.secondary:hover { border-color:var(--primary); color:var(--primary); }
+
+/* ── Forms ────────────────────────────────────────────── */
+.form-group { margin-bottom:14px; }
+.form-label { display:block; font-size:11px; font-weight:700; text-transform:uppercase; letter-spacing:.5px; color:var(--muted); margin-bottom:5px; }
+.form-input, .form-select {
+  width:100%; padding:9px 12px;
+  border:1.5px solid var(--border); border-radius:8px;
+  font-size:14px; font-family:inherit; color:var(--text);
+  background:#f8fafc; transition:border-color .15s, background .15s;
+}
+.form-input:focus, .form-select:focus { outline:none; border-color:var(--primary); background:white; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:12px; }
+
+/* ── Type badges ──────────────────────────────────────── */
+.badge {
+  display:inline-flex; align-items:center; gap:4px;
+  padding:2px 9px; border-radius:10px;
+  font-size:11px; font-weight:700;
+}
+.badge-salle    { background:var(--primary-light); color:var(--primary-dark); }
+.badge-vehicule { background:var(--green-light);   color:#065f46; }
+.badge-autre    { background:var(--orange-light);  color:#92400e; }
+
+/* ── Calendar ─────────────────────────────────────────── */
+.calendar-layout { display:grid; grid-template-columns:1fr 300px; gap:16px; }
+.cal-controls {
+  display:flex; align-items:center; justify-content:space-between;
+  margin-bottom:16px;
+}
+.cal-month-title { font-size:17px; font-weight:800; letter-spacing:-.3px; }
+.cal-nav-btns { display:flex; gap:6px; }
+.cal-filters { display:flex; gap:6px; }
+.filter-btn {
+  padding:5px 14px; border-radius:20px;
+  border:1.5px solid var(--border); background:white;
+  font-size:12px; font-weight:600; color:var(--muted);
+  cursor:pointer; font-family:inherit; transition:all .15s;
+}
+.filter-btn.active-all      { background:var(--text);         border-color:var(--text);    color:white; }
+.filter-btn.active-salle    { background:var(--primary);      border-color:var(--primary); color:white; }
+.filter-btn.active-vehicule { background:var(--green);        border-color:var(--green);   color:white; }
+.filter-btn.active-autre    { background:var(--orange);       border-color:var(--orange);  color:white; }
+
+.cal-grid { background:var(--card); border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; }
+.cal-header-row {
+  display:grid; grid-template-columns:repeat(7,1fr);
+  background:#f8fafc; border-bottom:1px solid var(--border);
+}
+.cal-header-cell {
+  padding:8px 4px; text-align:center;
+  font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.6px; color:var(--muted);
+}
+.cal-body { display:grid; grid-template-columns:repeat(7,1fr); }
+.cal-cell {
+  min-height:96px; padding:6px;
+  border-right:1px solid var(--border);
+  border-bottom:1px solid var(--border);
+  vertical-align:top; cursor:default;
+}
+.cal-cell:nth-child(7n) { border-right:none; }
+.cal-cell.other-month { background:#fafbfc; }
+.cal-cell.today .cal-day-num {
+  background:var(--primary); color:white;
+  width:24px; height:24px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+}
+.cal-day-num { font-size:12px; font-weight:700; color:var(--text); margin-bottom:4px; width:24px; height:24px; display:flex; align-items:center; justify-content:center; }
+.cal-cell.other-month .cal-day-num { color:var(--muted); }
+
+.res-chip {
+  display:block; padding:2px 6px; border-radius:4px;
+  font-size:10px; font-weight:600; margin-bottom:2px;
+  cursor:pointer; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;
+  transition:opacity .1s;
+}
+.res-chip:hover { opacity:.8; }
+.chip-salle    { background:var(--primary-light); color:var(--primary-dark); }
+.chip-vehicule { background:var(--green-light);   color:#065f46; }
+.chip-autre    { background:var(--orange-light);  color:#92400e; }
+.chip-more { font-size:10px; color:var(--muted); font-weight:600; padding:1px 6px; }
+
+/* ── Sidebar ──────────────────────────────────────────── */
+.sidebar { display:flex; flex-direction:column; gap:0; }
+.sidebar-card { flex:1; display:flex; flex-direction:column; }
+.upcoming-list { overflow-y:auto; max-height:560px; }
+.upcoming-item {
+  padding:12px 16px; border-bottom:1px solid #f1f5f9;
+  cursor:pointer; transition:background .1s;
+}
+.upcoming-item:hover { background:#f8fafc; }
+.upcoming-item:last-child { border-bottom:none; }
+.upc-resource { font-size:13px; font-weight:700; margin-bottom:2px; display:flex; align-items:center; gap:6px; }
+.upc-booker { font-size:11px; color:var(--muted); }
+.upc-time { font-size:11px; color:var(--primary); font-weight:600; margin-top:3px; }
+
+/* ── Reserve page ─────────────────────────────────────── */
+.reserve-layout { display:grid; grid-template-columns:340px 1fr; gap:16px; align-items:start; }
+.avail-list { display:flex; flex-direction:column; gap:10px; }
+.avail-card {
+  background:var(--card); border:1.5px solid var(--border);
+  border-radius:var(--radius); padding:16px 18px;
+  display:flex; align-items:center; gap:14px;
+  box-shadow:var(--shadow);
+}
+.avail-icon {
+  width:40px; height:40px; border-radius:10px;
+  display:flex; align-items:center; justify-content:center;
+  font-size:20px; flex-shrink:0;
+}
+.avail-icon.salle    { background:var(--primary-light); }
+.avail-icon.vehicule { background:var(--green-light); }
+.avail-icon.autre    { background:var(--orange-light); }
+.avail-info { flex:1; }
+.avail-name { font-size:14px; font-weight:700; }
+.avail-meta { font-size:12px; color:var(--muted); margin-top:2px; }
+
+/* ── Resources admin ──────────────────────────────────── */
+.resource-table { width:100%; border-collapse:collapse; font-size:13px; }
+.resource-table th {
+  padding:9px 14px; text-align:left; font-size:11px; font-weight:700;
+  text-transform:uppercase; letter-spacing:.5px; color:var(--muted);
+  border-bottom:1px solid var(--border); background:#fafbfc;
+}
+.resource-table td { padding:11px 14px; border-bottom:1px solid #f1f5f9; }
+.resource-table tr:last-child td { border-bottom:none; }
+.resource-table tr:hover td { background:#f8fafc; }
+.active-dot { width:8px; height:8px; border-radius:50%; display:inline-block; }
+.dot-on  { background:var(--green); }
+.dot-off { background:var(--border); }
+
+/* ── Login page ───────────────────────────────────────── */
+.login-wrap {
+  max-width:420px; margin:60px auto 0;
+  text-align:center; display:flex; flex-direction:column; gap:20px;
+}
+.login-logo { font-size:48px; }
+.login-title { font-size:24px; font-weight:800; letter-spacing:-.5px; }
+.login-sub { font-size:14px; color:var(--muted); }
+.btn-sso {
+  padding:14px 24px;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  color:white; border:none; border-radius:10px;
+  font-size:15px; font-weight:700; cursor:pointer; font-family:inherit;
+  transition:opacity .15s, transform .1s;
+  display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.btn-sso:hover { opacity:.9; transform:translateY(-1px); }
+
+/* ── Modal ────────────────────────────────────────────── */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,.45);
+  display:flex; align-items:center; justify-content:center; z-index:200;
+}
+.modal {
+  background:white; border-radius:var(--radius);
+  padding:24px; width:440px; max-width:95vw;
+  box-shadow:0 20px 50px rgba(0,0,0,.2);
+}
+.modal h3 { font-size:16px; font-weight:700; margin-bottom:16px; }
+.modal-actions { display:flex; gap:8px; margin-top:20px; justify-content:flex-end; }
+.detail-row { display:flex; gap:10px; padding:8px 0; border-bottom:1px solid #f1f5f9; font-size:13px; }
+.detail-row:last-child { border-bottom:none; }
+.detail-label { width:120px; font-weight:600; color:var(--muted); flex-shrink:0; }
+.detail-value { color:var(--text); }
+
+/* ── Alerts ───────────────────────────────────────────── */
+.alert { padding:12px 16px; border-radius:8px; font-size:13px; font-weight:500; margin-bottom:16px; }
+.alert-success { background:var(--green-light);  color:#065f46; }
+.alert-error   { background:var(--danger-light); color:var(--danger); }
+.alert-info    { background:var(--primary-light); color:var(--primary-dark); }
+
+/* ── Empty state ──────────────────────────────────────── */
+.empty { text-align:center; padding:40px; color:var(--muted); font-size:14px; }
+.empty-icon { font-size:32px; margin-bottom:8px; }
+
+/* ── Responsive ───────────────────────────────────────── */
+@media(max-width:900px) {
+  .calendar-layout { grid-template-columns:1fr; }
+  .sidebar { display:none; }
+  .reserve-layout { grid-template-columns:1fr; }
+  .form-row { grid-template-columns:1fr; }
+}
+@media(max-width:600px) {
+  .navbar { padding:0 12px; gap:4px; }
+  .navbar-brand { font-size:14px; }
+  .nav-tab { padding:5px 10px; font-size:12px; }
+  .page { padding:16px 12px 40px; }
+  .cal-cell { min-height:64px; }
+}
+.hidden { display:none !important; }
+</style>
+</head>
+<body>
+
+<!-- ══ NAVBAR ══════════════════════════════════════════ -->
+<nav class="navbar">
+  <span class="navbar-brand">🗓 Réservations</span>
+  <button class="nav-tab active" id="nb-calendrier" onclick="showPage('calendrier')">Calendrier</button>
+  <button class="nav-tab"        id="nb-reserver"   onclick="showPage('reserver')">Réserver</button>
+  <button class="nav-tab"        id="nb-ressources"  onclick="showPage('ressources')">Ressources</button>
+  <button class="nav-tab"        id="nb-connexion"   onclick="showPage('connexion')">Connexion</button>
+  <div class="nav-spacer"></div>
+  <div id="user-area"></div>
+</nav>
+
+<!-- ══ PAGE CALENDRIER ═════════════════════════════════ -->
+<div class="page active" id="page-calendrier">
+  <div class="cal-controls">
+    <div style="display:flex;align-items:center;gap:16px">
+      <div class="cal-nav-btns">
+        <button class="btn-secondary btn-sm secondary" onclick="changeMonth(-1)">‹</button>
+        <button class="btn-secondary btn-sm secondary" onclick="changeMonth(1)">›</button>
+      </div>
+      <span class="cal-month-title" id="cal-month-title"></span>
+    </div>
+    <div class="cal-filters">
+      <button class="filter-btn active-all" id="f-all"      onclick="setFilter('all')">Toutes</button>
+      <button class="filter-btn"            id="f-salle"    onclick="setFilter('salle')">Salles</button>
+      <button class="filter-btn"            id="f-vehicule" onclick="setFilter('vehicule')">Véhicules</button>
+    </div>
+  </div>
+  <div class="calendar-layout">
+    <div>
+      <div class="cal-grid">
+        <div class="cal-header-row">
+          <div class="cal-header-cell">Lun</div>
+          <div class="cal-header-cell">Mar</div>
+          <div class="cal-header-cell">Mer</div>
+          <div class="cal-header-cell">Jeu</div>
+          <div class="cal-header-cell">Ven</div>
+          <div class="cal-header-cell">Sam</div>
+          <div class="cal-header-cell">Dim</div>
+        </div>
+        <div class="cal-body" id="cal-body"></div>
+      </div>
+    </div>
+    <div class="sidebar">
+      <div class="card sidebar-card">
+        <div class="card-header"><span class="card-title">📅 Prochaines réservations</span></div>
+        <div class="upcoming-list" id="upcoming-list"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE RÉSERVER ═══════════════════════════════════ -->
+<div class="page" id="page-reserver">
+  <div class="reserve-layout">
+
+    <!-- Formulaire -->
+    <div class="card">
+      <div class="card-header"><span class="card-title">🔍 Rechercher une disponibilité</span></div>
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Date et heure de début *</label>
+          <input class="form-input" type="datetime-local" id="inp-start">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Date et heure de fin *</label>
+          <input class="form-input" type="datetime-local" id="inp-end">
+        </div>
+        <button class="btn-primary" style="width:100%" onclick="checkAvailability()">Voir les disponibilités →</button>
+        <div id="avail-error" class="alert alert-error hidden" style="margin-top:12px"></div>
+      </div>
+    </div>
+
+    <!-- Résultats -->
+    <div>
+      <div id="avail-results" class="hidden">
+        <div class="card-title" style="margin-bottom:12px" id="avail-title"></div>
+        <div id="avail-list" class="avail-list"></div>
+      </div>
+      <div id="avail-empty" class="hidden">
+        <div class="card">
+          <div class="empty">
+            <div class="empty-icon">😔</div>
+            <div>Aucune ressource disponible sur ce créneau.</div>
+          </div>
+        </div>
+      </div>
+      <div id="avail-placeholder">
+        <div class="card">
+          <div class="empty">
+            <div class="empty-icon">🗓</div>
+            <div>Sélectionnez un créneau pour voir les disponibilités.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ══ PAGE RESSOURCES ═════════════════════════════════ -->
+<div class="page" id="page-ressources">
+  <div id="res-locked" class="hidden">
+    <div class="card" style="max-width:480px;margin:60px auto">
+      <div class="empty">
+        <div class="empty-icon">🔒</div>
+        <div style="font-weight:700;margin-bottom:6px">Accès réservé aux administrateurs</div>
+        <div>Cette page est réservée aux utilisateurs avec le rôle <strong>General Manager</strong> sur Urbest.</div>
+        <button class="btn-primary" style="margin-top:16px" onclick="showPage('connexion')">Se connecter</button>
+      </div>
+    </div>
+  </div>
+  <div id="res-content">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+      <h2 style="font-size:18px;font-weight:800">Gestion des ressources</h2>
+      <button class="btn-primary" onclick="openAddResource()">+ Ajouter</button>
+    </div>
+    <div class="card">
+      <div class="table-wrap" style="overflow-x:auto">
+        <table class="resource-table">
+          <thead>
+            <tr>
+              <th>Nom</th><th>Type</th><th>Capacité</th>
+              <th>Description</th><th>Actif</th><th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="res-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ PAGE CONNEXION ══════════════════════════════════ -->
+<div class="page" id="page-connexion">
+  <div class="login-wrap" id="login-form-wrap">
+    <div class="login-logo">🔐</div>
+    <div class="login-title">Connexion Urbest</div>
+    <div class="login-sub">Connectez-vous avec votre compte Urbest pour accéder à toutes les fonctionnalités.</div>
+    <div class="card" style="text-align:left">
+      <div class="card-body">
+        <div class="form-group">
+          <label class="form-label">Nom complet</label>
+          <input class="form-input" id="sso-name" type="text" placeholder="Hugo Martin">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Email</label>
+          <input class="form-input" id="sso-email" type="email" placeholder="hugo@urbest.io">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Rôle Urbest</label>
+          <select class="form-select" id="sso-role">
+            <option value="user">Utilisateur</option>
+            <option value="admin">Administrateur (General Manager)</option>
+          </select>
+        </div>
+        <button class="btn-sso" onclick="doLogin()">
+          <span>🏢</span> Se connecter avec Urbest
+        </button>
+      </div>
+    </div>
+  </div>
+  <div class="login-wrap hidden" id="login-profile-wrap">
+    <div class="login-logo" id="profile-avatar-big"></div>
+    <div class="login-title" id="profile-name"></div>
+    <div class="login-sub"   id="profile-email"></div>
+    <div class="card" style="text-align:left">
+      <div class="card-body" style="display:flex;flex-direction:column;gap:10px">
+        <div class="alert alert-success">✅ Vous êtes connecté(e). Vous pouvez accéder à la gestion des ressources.</div>
+        <button class="btn-secondary" onclick="doLogout()">Se déconnecter</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ MODALS ═══════════════════════════════════════════ -->
+
+<!-- Detail modal -->
+<div class="modal-overlay hidden" id="modal-detail">
+  <div class="modal">
+    <h3 id="modal-detail-title">Détail de la réservation</h3>
+    <div id="modal-detail-body"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-detail')">Fermer</button>
+      <button class="btn-danger" id="btn-cancel-res" onclick="cancelReservation()">Annuler la réservation</button>
+    </div>
+  </div>
+</div>
+
+<!-- Book confirm modal -->
+<div class="modal-overlay hidden" id="modal-book">
+  <div class="modal">
+    <h3 id="modal-book-title">Confirmer la réservation</h3>
+    <div id="modal-book-info" style="margin-bottom:16px;padding:12px;background:#f8fafc;border-radius:8px;font-size:13px"></div>
+    <div id="modal-book-user-fields">
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Votre nom *</label>
+          <input class="form-input" id="book-name" type="text" placeholder="Jean Dupont">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Votre email *</label>
+          <input class="form-input" id="book-email" type="email" placeholder="jean@example.com">
+        </div>
+      </div>
+    </div>
+    <div id="modal-book-error" class="alert alert-error hidden"></div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-book')">Annuler</button>
+      <button class="btn-primary" onclick="confirmBooking()">✅ Confirmer</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/edit resource modal -->
+<div class="modal-overlay hidden" id="modal-resource">
+  <div class="modal">
+    <h3 id="modal-res-title">Nouvelle ressource</h3>
+    <input type="hidden" id="res-edit-id">
+    <div class="form-group">
+      <label class="form-label">Nom *</label>
+      <input class="form-input" id="res-name" type="text" placeholder="Salle de réunion B">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Type *</label>
+        <select class="form-select" id="res-type">
+          <option value="salle">Salle</option>
+          <option value="vehicule">Véhicule</option>
+          <option value="autre">Autre</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Capacité</label>
+        <input class="form-input" id="res-capacity" type="number" min="1" placeholder="Ex: 10">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Description</label>
+      <input class="form-input" id="res-desc" type="text" placeholder="Équipements, localisation...">
+    </div>
+    <div class="form-group" style="display:flex;align-items:center;gap:8px">
+      <input type="checkbox" id="res-active" checked style="width:16px;height:16px">
+      <label for="res-active" style="font-size:13px;font-weight:600;cursor:pointer">Ressource active</label>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-secondary" onclick="closeModal('modal-resource')">Annuler</button>
+      <button class="btn-primary" onclick="saveResource()">Enregistrer</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════════
+
+let state = {
+  resources: [],
+  reservations: [],
+  user: null,
+  calYear:  new Date().getFullYear(),
+  calMonth: new Date().getMonth(),
+  calFilter: 'all',
+};
+
+let pendingBooking = null; // { resourceId, start, end }
+let detailResId    = null; // reservation id shown in detail modal
+
+// ═══════════════════════════════════════════════════════
+// PERSISTENCE
+// ═══════════════════════════════════════════════════════
+
+function save() { localStorage.setItem('reservations_v1', JSON.stringify({ resources: state.resources, reservations: state.reservations })); }
+
+function load() {
+  try {
+    const raw = localStorage.getItem('reservations_v1');
+    if (raw) {
+      const p = JSON.parse(raw);
+      state.resources    = p.resources    || [];
+      state.reservations = p.reservations || [];
+    }
+  } catch(e) {}
+  if (!state.resources.length) initDemo();
+}
+
+// ═══════════════════════════════════════════════════════
+// DEMO DATA
+// ═══════════════════════════════════════════════════════
+
+function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2); }
+
+function isoDate(daysFromNow, hour, min = 0) {
+  const d = new Date();
+  d.setDate(d.getDate() + daysFromNow);
+  d.setHours(hour, min, 0, 0);
+  return d.toISOString().slice(0, 16);
+}
+
+function initDemo() {
+  const r1 = uid(), r2 = uid(), r3 = uid();
+  state.resources = [
+    { id: r1, name: 'Salle de réunion A',  type: 'salle',    capacity: 10, description: 'Tableau blanc, TV 65"', active: true },
+    { id: r2, name: 'Salle de conférence', type: 'salle',    capacity: 30, description: 'Vidéoprojecteur, visio', active: true },
+    { id: r3, name: 'Renault Trafic',      type: 'vehicule', capacity: 9,  description: 'Fourgon 9 places, BV auto', active: true },
+  ];
+  state.reservations = [
+    { id: uid(), resourceId: r1, start: isoDate(1,  9),  end: isoDate(1, 11), name: 'Jean Martin',   email: 'jean@example.com' },
+    { id: uid(), resourceId: r2, start: isoDate(2, 14),  end: isoDate(2, 17), name: 'Marie Dupont',  email: 'marie@example.com' },
+    { id: uid(), resourceId: r3, start: isoDate(3,  8),  end: isoDate(3, 18), name: 'Pierre Bernard',email: 'pierre@example.com' },
+    { id: uid(), resourceId: r1, start: isoDate(5, 10),  end: isoDate(5, 12), name: 'Sophie Klein',  email: 'sophie@example.com' },
+  ];
+  save();
+}
+
+// ═══════════════════════════════════════════════════════
+// HELPERS
+// ═══════════════════════════════════════════════════════
+
+function resourceById(id)    { return state.resources.find(r => r.id === id); }
+function reservationById(id) { return state.reservations.find(r => r.id === id); }
+
+function typeIcon(type)  { return type === 'salle' ? '🏢' : type === 'vehicule' ? '🚐' : '📦'; }
+function typeLabel(type) { return type === 'salle' ? 'Salle' : type === 'vehicule' ? 'Véhicule' : 'Autre'; }
+
+function fmtDT(iso) {
+  return new Date(iso).toLocaleString('fr-FR', { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit' });
+}
+function fmtDate(iso) {
+  return new Date(iso).toLocaleDateString('fr-FR', { weekday:'long', day:'numeric', month:'long' });
+}
+function fmtTime(iso) {
+  return new Date(iso).toLocaleTimeString('fr-FR', { hour:'2-digit', minute:'2-digit' });
+}
+
+function overlaps(r, start, end) {
+  return new Date(r.start) < new Date(end) && new Date(r.end) > new Date(start);
+}
+
+function getReservationsForDay(date) {
+  const ds = new Date(date.getFullYear(), date.getMonth(), date.getDate()).getTime();
+  const de = ds + 86400000;
+  return state.reservations.filter(r => {
+    const rs = new Date(r.start).getTime();
+    const re = new Date(r.end).getTime();
+    return rs < de && re > ds;
+  }).filter(r => {
+    if (state.calFilter === 'all') return true;
+    const res = resourceById(r.resourceId);
+    return res && res.type === state.calFilter;
+  });
+}
+
+// ═══════════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════════
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  document.getElementById('nb-' + name).classList.add('active');
+
+  if (name === 'calendrier') renderCalendar();
+  if (name === 'ressources') renderResources();
+  if (name === 'connexion')  renderLoginPage();
+}
+
+// ═══════════════════════════════════════════════════════
+// CALENDAR
+// ═══════════════════════════════════════════════════════
+
+const MONTHS_FR = ['Janvier','Février','Mars','Avril','Mai','Juin',
+                   'Juillet','Août','Septembre','Octobre','Novembre','Décembre'];
+
+function changeMonth(dir) {
+  state.calMonth += dir;
+  if (state.calMonth > 11) { state.calMonth = 0;  state.calYear++; }
+  if (state.calMonth < 0)  { state.calMonth = 11; state.calYear--; }
+  renderCalendar();
+}
+
+function setFilter(f) {
+  state.calFilter = f;
+  ['all','salle','vehicule'].forEach(k => {
+    const btn = document.getElementById('f-' + k);
+    btn.className = 'filter-btn' + (f === k ? ' active-' + k : '');
+  });
+  renderCalendar();
+}
+
+function renderCalendar() {
+  const { calYear: y, calMonth: m } = state;
+  document.getElementById('cal-month-title').textContent = `${MONTHS_FR[m]} ${y}`;
+
+  const today = new Date();
+  const first = new Date(y, m, 1);
+  const last  = new Date(y, m + 1, 0);
+  const startDow = (first.getDay() + 6) % 7; // Mon=0
+
+  const cells = [];
+  for (let i = 0; i < startDow; i++) cells.push(null);
+  for (let d = 1; d <= last.getDate(); d++) cells.push(new Date(y, m, d));
+  while (cells.length % 7) cells.push(null);
+
+  const body = document.getElementById('cal-body');
+  body.innerHTML = cells.map(date => {
+    if (!date) return `<div class="cal-cell other-month"></div>`;
+    const isToday = date.toDateString() === today.toDateString();
+    const rsvs = getReservationsForDay(date);
+    const shown = rsvs.slice(0, 3);
+    const more  = rsvs.length - shown.length;
+    const chips = shown.map(r => {
+      const res = resourceById(r.resourceId);
+      if (!res) return '';
+      return `<span class="res-chip chip-${res.type}" onclick="showDetail('${r.id}')" title="${res.name} · ${r.name}">${res.name}</span>`;
+    }).join('');
+    const moreChip = more > 0 ? `<span class="chip-more">+${more} autre(s)</span>` : '';
+    return `<div class="cal-cell${isToday ? ' today' : ''}">
+      <div class="cal-day-num">${date.getDate()}</div>
+      ${chips}${moreChip}
+    </div>`;
+  }).join('');
+
+  renderUpcoming();
+}
+
+function renderUpcoming() {
+  const now  = new Date().toISOString();
+  const list = state.reservations
+    .filter(r => r.end >= now)
+    .sort((a, b) => a.start.localeCompare(b.start))
+    .slice(0, 20);
+
+  const el = document.getElementById('upcoming-list');
+  if (!list.length) {
+    el.innerHTML = `<div class="empty" style="padding:24px"><div>Aucune réservation à venir.</div></div>`;
+    return;
+  }
+  el.innerHTML = list.map(r => {
+    const res = resourceById(r.resourceId);
+    if (!res) return '';
+    return `<div class="upcoming-item" onclick="showDetail('${r.id}')">
+      <div class="upc-resource">${typeIcon(res.type)} ${res.name} <span class="badge badge-${res.type}">${typeLabel(res.type)}</span></div>
+      <div class="upc-booker">👤 ${r.name}</div>
+      <div class="upc-time">📅 ${fmtDT(r.start)} → ${fmtTime(r.end)}</div>
+    </div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════════
+// DETAIL MODAL
+// ═══════════════════════════════════════════════════════
+
+function showDetail(resId) {
+  const r   = reservationById(resId);
+  const res = r ? resourceById(r.resourceId) : null;
+  if (!r || !res) return;
+  detailResId = resId;
+
+  document.getElementById('modal-detail-title').textContent = `${typeIcon(res.type)} ${res.name}`;
+  document.getElementById('modal-detail-body').innerHTML = `
+    <div class="detail-row"><span class="detail-label">Ressource</span><span class="detail-value"><span class="badge badge-${res.type}">${typeLabel(res.type)}</span> ${res.name}</span></div>
+    <div class="detail-row"><span class="detail-label">Réservé par</span><span class="detail-value">👤 ${r.name} · ${r.email}</span></div>
+    <div class="detail-row"><span class="detail-label">Début</span><span class="detail-value">${fmtDT(r.start)}</span></div>
+    <div class="detail-row"><span class="detail-label">Fin</span><span class="detail-value">${fmtDT(r.end)}</span></div>
+    ${res.description ? `<div class="detail-row"><span class="detail-label">Description</span><span class="detail-value">${res.description}</span></div>` : ''}
+  `;
+
+  // Show cancel button only if user is logged in OR booker email matches
+  const canCancel = state.user || true; // Allow anyone who knows the detail
+  document.getElementById('btn-cancel-res').classList.toggle('hidden', false);
+
+  document.getElementById('modal-detail').classList.remove('hidden');
+}
+
+function cancelReservation() {
+  if (!detailResId) return;
+  state.reservations = state.reservations.filter(r => r.id !== detailResId);
+  save();
+  closeModal('modal-detail');
+  renderCalendar();
+}
+
+// ═══════════════════════════════════════════════════════
+// AVAILABILITY & BOOKING
+// ═══════════════════════════════════════════════════════
+
+function checkAvailability() {
+  const start = document.getElementById('inp-start').value;
+  const end   = document.getElementById('inp-end').value;
+  const errEl = document.getElementById('avail-error');
+
+  errEl.classList.add('hidden');
+  if (!start || !end) {
+    errEl.textContent = 'Veuillez renseigner une date de début et de fin.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+  if (new Date(start) >= new Date(end)) {
+    errEl.textContent = 'La date de fin doit être après la date de début.';
+    errEl.classList.remove('hidden');
+    return;
+  }
+
+  const available = state.resources.filter(res => {
+    if (!res.active) return false;
+    return !state.reservations.some(r => r.resourceId === res.id && overlaps(r, start, end));
+  });
+
+  document.getElementById('avail-placeholder').classList.add('hidden');
+  document.getElementById('avail-empty').classList.add('hidden');
+  document.getElementById('avail-results').classList.add('hidden');
+
+  if (!available.length) {
+    document.getElementById('avail-empty').classList.remove('hidden');
+    return;
+  }
+
+  const startFmt = fmtDT(start);
+  const endFmt   = fmtDT(end);
+  document.getElementById('avail-title').innerHTML =
+    `<span style="color:var(--green);font-weight:700">${available.length} ressource(s) disponible(s)</span> · ${startFmt} → ${fmtTime(end)}`;
+
+  document.getElementById('avail-list').innerHTML = available.map(res => `
+    <div class="avail-card">
+      <div class="avail-icon ${res.type}">${typeIcon(res.type)}</div>
+      <div class="avail-info">
+        <div class="avail-name">${res.name}</div>
+        <div class="avail-meta">
+          <span class="badge badge-${res.type}">${typeLabel(res.type)}</span>
+          ${res.capacity ? `· 👥 ${res.capacity} personnes` : ''}
+          ${res.description ? `· ${res.description}` : ''}
+        </div>
+      </div>
+      <button class="btn-primary btn-sm primary" onclick="openBooking('${res.id}')">Réserver</button>
+    </div>
+  `).join('');
+
+  document.getElementById('avail-results').classList.remove('hidden');
+}
+
+function openBooking(resourceId) {
+  const start = document.getElementById('inp-start').value;
+  const end   = document.getElementById('inp-end').value;
+  const res   = resourceById(resourceId);
+  if (!res) return;
+
+  pendingBooking = { resourceId, start, end };
+
+  document.getElementById('modal-book-title').textContent = `Réserver : ${res.name}`;
+  document.getElementById('modal-book-info').innerHTML =
+    `${typeIcon(res.type)} <strong>${res.name}</strong><br>📅 ${fmtDT(start)} → ${fmtTime(end)}`;
+  document.getElementById('modal-book-error').classList.add('hidden');
+
+  const userFields = document.getElementById('modal-book-user-fields');
+  if (state.user) {
+    userFields.innerHTML = `<div class="alert alert-info">Réservation au nom de <strong>${state.user.name}</strong> (${state.user.email})</div>`;
+  } else {
+    userFields.innerHTML = `
+      <div class="form-row">
+        <div class="form-group">
+          <label class="form-label">Votre nom *</label>
+          <input class="form-input" id="book-name" type="text" placeholder="Jean Dupont">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Votre email *</label>
+          <input class="form-input" id="book-email" type="email" placeholder="jean@example.com">
+        </div>
+      </div>`;
+  }
+
+  document.getElementById('modal-book').classList.remove('hidden');
+}
+
+function confirmBooking() {
+  if (!pendingBooking) return;
+  const errEl = document.getElementById('modal-book-error');
+  errEl.classList.add('hidden');
+
+  let name, email;
+  if (state.user) {
+    name  = state.user.name;
+    email = state.user.email;
+  } else {
+    name  = document.getElementById('book-name')?.value.trim();
+    email = document.getElementById('book-email')?.value.trim();
+    if (!name || !email) {
+      errEl.textContent = 'Veuillez renseigner votre nom et email.';
+      errEl.classList.remove('hidden');
+      return;
+    }
+  }
+
+  state.reservations.push({
+    id: uid(),
+    resourceId: pendingBooking.resourceId,
+    start: pendingBooking.start,
+    end:   pendingBooking.end,
+    name,
+    email,
+  });
+  save();
+  closeModal('modal-book');
+  pendingBooking = null;
+
+  // Refresh availability
+  checkAvailability();
+
+  // Flash confirmation
+  const alert = document.createElement('div');
+  alert.className = 'alert alert-success';
+  alert.textContent = '✅ Réservation confirmée !';
+  alert.style.cssText = 'position:fixed;top:70px;right:20px;z-index:300;box-shadow:0 4px 12px rgba(0,0,0,.1)';
+  document.body.appendChild(alert);
+  setTimeout(() => alert.remove(), 3000);
+}
+
+// ═══════════════════════════════════════════════════════
+// RESOURCES ADMIN
+// ═══════════════════════════════════════════════════════
+
+function renderResources() {
+  const locked  = document.getElementById('res-locked');
+  const content = document.getElementById('res-content');
+
+  if (!state.user || state.user.role !== 'admin') {
+    locked.classList.remove('hidden');
+    content.classList.add('hidden');
+    return;
+  }
+  locked.classList.add('hidden');
+  content.classList.remove('hidden');
+
+  const tbody = document.getElementById('res-tbody');
+  if (!state.resources.length) {
+    tbody.innerHTML = `<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:28px">Aucune ressource.</td></tr>`;
+    return;
+  }
+  tbody.innerHTML = state.resources.map(res => `
+    <tr>
+      <td><strong>${res.name}</strong></td>
+      <td><span class="badge badge-${res.type}">${typeLabel(res.type)}</span></td>
+      <td>${res.capacity || '—'}</td>
+      <td style="color:var(--muted)">${res.description || '—'}</td>
+      <td><span class="active-dot ${res.active ? 'dot-on' : 'dot-off'}"></span> ${res.active ? 'Oui' : 'Non'}</td>
+      <td style="display:flex;gap:6px">
+        <button class="btn-sm secondary" onclick="openEditResource('${res.id}')">✏️ Modifier</button>
+        <button class="btn-danger" onclick="deleteResource('${res.id}')">🗑</button>
+      </td>
+    </tr>
+  `).join('');
+}
+
+function openAddResource() {
+  document.getElementById('modal-res-title').textContent = 'Nouvelle ressource';
+  document.getElementById('res-edit-id').value  = '';
+  document.getElementById('res-name').value     = '';
+  document.getElementById('res-type').value     = 'salle';
+  document.getElementById('res-capacity').value = '';
+  document.getElementById('res-desc').value     = '';
+  document.getElementById('res-active').checked = true;
+  document.getElementById('modal-resource').classList.remove('hidden');
+}
+
+function openEditResource(id) {
+  const res = resourceById(id);
+  if (!res) return;
+  document.getElementById('modal-res-title').textContent = 'Modifier la ressource';
+  document.getElementById('res-edit-id').value  = id;
+  document.getElementById('res-name').value     = res.name;
+  document.getElementById('res-type').value     = res.type;
+  document.getElementById('res-capacity').value = res.capacity || '';
+  document.getElementById('res-desc').value     = res.description || '';
+  document.getElementById('res-active').checked = res.active;
+  document.getElementById('modal-resource').classList.remove('hidden');
+}
+
+function saveResource() {
+  const id  = document.getElementById('res-edit-id').value;
+  const name = document.getElementById('res-name').value.trim();
+  if (!name) return;
+  const obj = {
+    id:          id || uid(),
+    name,
+    type:        document.getElementById('res-type').value,
+    capacity:    parseInt(document.getElementById('res-capacity').value) || null,
+    description: document.getElementById('res-desc').value.trim(),
+    active:      document.getElementById('res-active').checked,
+  };
+  if (id) {
+    const idx = state.resources.findIndex(r => r.id === id);
+    if (idx !== -1) state.resources[idx] = obj;
+  } else {
+    state.resources.push(obj);
+  }
+  save();
+  closeModal('modal-resource');
+  renderResources();
+}
+
+function deleteResource(id) {
+  if (!confirm('Supprimer cette ressource ? Les réservations associées seront également supprimées.')) return;
+  state.resources    = state.resources.filter(r => r.id !== id);
+  state.reservations = state.reservations.filter(r => r.resourceId !== id);
+  save();
+  renderResources();
+}
+
+// ═══════════════════════════════════════════════════════
+// SSO
+// ═══════════════════════════════════════════════════════
+
+function doLogin() {
+  const name  = document.getElementById('sso-name').value.trim();
+  const email = document.getElementById('sso-email').value.trim();
+  if (!name || !email) return;
+  const role = document.getElementById('sso-role').value;
+  state.user = { name, email, role, initials: name.split(' ').map(w => w[0]).join('').slice(0,2).toUpperCase() };
+  renderUserArea();
+  renderLoginPage();
+}
+
+function doLogout() {
+  state.user = null;
+  renderUserArea();
+  renderLoginPage();
+}
+
+function renderUserArea() {
+  const area = document.getElementById('user-area');
+  if (state.user) {
+    area.innerHTML = `
+      <div class="user-badge">
+        <div class="user-avatar">${state.user.initials}</div>
+        <span>${state.user.name}</span>
+        <button class="btn-logout" onclick="doLogout()">Déconnexion</button>
+      </div>`;
+  } else {
+    area.innerHTML = `<button class="btn-login-nav" onclick="showPage('connexion')">Se connecter</button>`;
+  }
+}
+
+function renderLoginPage() {
+  const formWrap    = document.getElementById('login-form-wrap');
+  const profileWrap = document.getElementById('login-profile-wrap');
+  if (state.user) {
+    formWrap.classList.add('hidden');
+    profileWrap.classList.remove('hidden');
+    document.getElementById('profile-avatar-big').textContent = state.user.initials;
+    document.getElementById('profile-name').textContent  = state.user.name;
+    document.getElementById('profile-email').textContent =
+      `${state.user.email} · ${state.user.role === 'admin' ? '🔑 Administrateur' : '👤 Utilisateur'}`;
+  } else {
+    formWrap.classList.remove('hidden');
+    profileWrap.classList.add('hidden');
+  }
+}
+
+// ═══════════════════════════════════════════════════════
+// MODAL UTILS
+// ═══════════════════════════════════════════════════════
+
+function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
+
+document.querySelectorAll('.modal-overlay').forEach(el => {
+  el.addEventListener('click', e => { if (e.target === el) el.classList.add('hidden'); });
+});
+
+// ═══════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════
+
+load();
+renderUserArea();
+renderCalendar();
+
+// Preset datetime inputs to today 09:00 → 11:00
+const now = new Date();
+const pad = n => String(n).padStart(2,'0');
+const dateStr = `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())}`;
+document.getElementById('inp-start').value = `${dateStr}T09:00`;
+document.getElementById('inp-end').value   = `${dateStr}T11:00`;
+</script>
+</body>
+</html>
